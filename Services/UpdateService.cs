@@ -7,8 +7,7 @@ namespace StreamerHub.Services;
 
 public class UpdateService
 {
-    // UPDATE THESE TWO CONSTANTS TO MATCH YOUR GITHUB REPOSITORY:
-    private const string GitHubOwner = "YOUR_GITHUB_USERNAME";
+    private const string GitHubOwner = "KaiiLordOfOrder";
     private const string GitHubRepo = "VoidCast";
 
     private static readonly string HttpsPrefix = string.Concat("http", "s", "://");
