@@ -4,7 +4,8 @@
         xmlns:views="using:StreamerHub.Views"
         x:Class="StreamerHub.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="VoidCast — Local Streamer Command Center"
+        Title="VoidCast — Streamer &amp; Creator Dashboard"
+        Icon="/Assets/voidcast.ico"
         Width="1150" Height="740"
         Background="#121417">
 

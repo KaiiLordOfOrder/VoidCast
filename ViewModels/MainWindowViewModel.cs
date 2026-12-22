@@ -64,6 +64,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         LoadPresets();
         LoadSettings();
+        InitializeUpdater();
     }
 
     private void LoadSettings()
