@@ -1,0 +1,169 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StreamerHub.ViewModels"
+             xmlns:models="using:StreamerHub.Models"
+             x:Class="StreamerHub.Views.ContentView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <Grid ColumnDefinitions="*,Auto">
+        <!-- Left/Main Card Grid -->
+        <Border Grid.Column="0" Background="#181B20" CornerRadius="8" Padding="20">
+            <Grid RowDefinitions="Auto,Auto,*">
+                <!-- Header & Refresh -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Unified Content &amp; VOD Manager" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Browse thumbnails, inspect stats, or clone past stream metadata." FontSize="12" Foreground="#9CA3AF"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Content="Refresh Content Feed" Command="{Binding RefreshContentFeedCommand}"
+                            Background="#2563EB" Foreground="White" FontWeight="SemiBold" Padding="14,8"/>
+                </Grid>
+
+                <!-- Search & Platform Filter Pills -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+                    <TextBox Grid.Column="0" Text="{Binding ContentSearchQuery}" PlaceholderText="Search videos or VODs..." Margin="0,0,12,0"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button Content="All" Command="{Binding FilterContentCommand}" CommandParameter="All" Background="#252A34" Padding="12,6"/>
+                        <Button Content="Twitch" Command="{Binding FilterContentCommand}" CommandParameter="Twitch" Background="#20242C" Foreground="#A970FF" Padding="12,6"/>
+                        <Button Content="YouTube" Command="{Binding FilterContentCommand}" CommandParameter="YouTube" Background="#20242C" Foreground="#FF4E45" Padding="12,6"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Scrollable Card Grid -->
+                <ScrollViewer Grid.Row="2">
+                    <ItemsControl ItemsSource="{Binding FilteredContentItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ContentItem">
+                                <Border Width="260" Background="#20242C" CornerRadius="8" Margin="0,0,12,12" ClipToBounds="True" BorderBrush="#2A2F3A" BorderThickness="1">
+                                    <StackPanel>
+                                        <!-- 16:9 Thumbnail with Platform Badge -->
+                                        <Grid Height="146" Background="#121417">
+                                            <TextBlock Text="Loading Thumbnail..." FontSize="11" Foreground="#6B7280"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       IsVisible="{Binding ThumbnailBitmap, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                            <Image Source="{Binding ThumbnailBitmap}" Stretch="UniformToFill"/>
+
+                                            <Border Background="{Binding BadgeColor}" CornerRadius="4" Padding="7,3"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8">
+                                                <TextBlock Text="{Binding Platform}" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                            </Border>
+
+                                            <Border Background="#CC000000" CornerRadius="4" Padding="6,2"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8">
+                                                <TextBlock Text="{Binding DurationOrType}" FontSize="10" Foreground="White"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Card Details -->
+                                        <StackPanel Margin="12" Spacing="6">
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" Foreground="White"
+                                                       MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Height="36"/>
+
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Grid.Column="0" Text="{Binding ViewCountText}" FontSize="11" Foreground="#22C55E"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding PublishedText}" FontSize="11" Foreground="#9CA3AF"/>
+                                            </Grid>
+
+                                            <!-- Card Action Buttons -->
+                                            <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
+                                                <Button Grid.Column="0" Content="View Stats" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).ViewContentStatsCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#252A34" Foreground="White" FontSize="11" Padding="6,6" Margin="0,0,4,0"/>
+
+                                                <Button Grid.Column="1" Content="Use Preset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).LoadContentIntoEditorCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#2563EB" Foreground="White" FontSize="11" Padding="6,6" Margin="4,0,0,0"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <!-- Right-Side Stats & Details Drawer (Appears when clicking 'View Stats' on any card) -->
+        <Border Grid.Column="1" Width="320" Margin="14,0,0,0" Background="#181B20" CornerRadius="8" Padding="18"
+                BorderBrush="#2A2F3A" BorderThickness="1"
+                IsVisible="{Binding SelectedContentStats, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ScrollViewer>
+                <StackPanel Spacing="12" DataContext="{Binding SelectedContentStats}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Video Performance &amp; Details" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="✕"
+                                Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).CloseContentStatsCommand}"
+                                Background="#252A34" Padding="8,4"/>
+                    </Grid>
+
+                    <!-- Large Preview -->
+                    <Border Height="158" CornerRadius="6" ClipToBounds="True" Background="#121417">
+                        <Image Source="{Binding ThumbnailBitmap}" Stretch="UniformToFill"/>
+                    </Border>
+
+                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+
+                    <!-- Stat Grid -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,4">
+                        <Border Grid.Row="0" Grid.Column="0" Background="#20242C" CornerRadius="6" Padding="10" Margin="0,0,4,4">
+                            <StackPanel>
+                                <TextBlock Text="VIEWS" FontSize="10" Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding ViewCountText}" FontWeight="Bold" FontSize="14" Foreground="#22C55E"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="0" Grid.Column="1" Background="#20242C" CornerRadius="6" Padding="10" Margin="4,0,0,4">
+                            <StackPanel>
+                                <TextBlock Text="LIKES" FontSize="10" Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding LikeCountText}" FontWeight="Bold" FontSize="14" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="0" Background="#20242C" CornerRadius="6" Padding="10" Margin="0,4,4,0">
+                            <StackPanel>
+                                <TextBlock Text="COMMENTS" FontSize="10" Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding CommentCountText}" FontWeight="Bold" FontSize="14" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="1" Background="#20242C" CornerRadius="6" Padding="10" Margin="4,4,0,0">
+                            <StackPanel>
+                                <TextBlock Text="PUBLISHED" FontSize="10" Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding PublishedText}" FontWeight="Bold" FontSize="13" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Description" FontSize="12" Foreground="#9CA3AF" FontWeight="SemiBold"/>
+                        <Border Background="#121417" CornerRadius="6" Padding="10" MaxHeight="140">
+                            <ScrollViewer>
+                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#D1D5DB" TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+
+                    <Button Content="Clone into Stream Editor" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).LoadContentIntoEditorCommand}"
+                            CommandParameter="{Binding}"
+                            Background="#2563EB" Foreground="White" FontWeight="SemiBold" Padding="10"/>
+
+                    <Button Content="Open Video in Browser" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenContentUrlCommand}"
+                            CommandParameter="{Binding}"
+                            Background="#252A34" Foreground="White" Padding="10"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StreamerHub.ViewModels"
+        xmlns:views="using:StreamerHub.Views"
+        x:Class="StreamerHub.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="VoidCast — Local Streamer Command Center"
+        Width="1150" Height="740"
+        Background="#121417">
+
+    <Grid ColumnDefinitions="220,*">
+        <!-- Left Navigation Sidebar -->
+        <Border Grid.Column="0" Background="#181B20" BorderBrush="#262A32" BorderThickness="0,0,1,0" Padding="16">
+            <StackPanel Spacing="8">
+                <TextBlock Text="VOIDCAST" FontSize="20" FontWeight="Bold" Foreground="#22C55E" Margin="4,4,0,16"/>
+
+                <Button Content="Dashboard &amp; Presets" HorizontalAlignment="Stretch" Padding="12,10"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Dashboard"
+                        Background="#252A34" Foreground="White"/>
+
+                <Button Content="Content &amp; VODs" HorizontalAlignment="Stretch" Padding="12,10"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Content"
+                        Background="#20242C" Foreground="#E5E7EB"/>
+
+                <Button Content="Branding &amp; Overlays" HorizontalAlignment="Stretch" Padding="12,10"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Branding"
+                        Background="#20242C" Foreground="#E5E7EB"/>
+
+                <Button Content="Accounts &amp; Settings" HorizontalAlignment="Stretch" Padding="12,10"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Accounts"
+                        Background="#20242C" Foreground="#E5E7EB"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="24">
+            <!-- Top Platform Status Cards -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,*,*" Margin="0,0,0,20">
+                <Border Grid.Column="0" Background="#181B20" CornerRadius="8" Padding="16" Margin="0,0,8,0" BorderBrush="#9146FF" BorderThickness="0,3,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="TWITCH" FontWeight="Bold" Foreground="#A970FF" FontSize="12"/>
+                        <TextBlock Text="{Binding TwitchStatusTitle}" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding TwitchStatusSubtitle}" FontSize="12" Foreground="#9CA3AF"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="#181B20" CornerRadius="8" Padding="16" Margin="4,0,4,0" BorderBrush="#FF0000" BorderThickness="0,3,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="YOUTUBE" FontWeight="Bold" Foreground="#FF4E45" FontSize="12"/>
+                        <TextBlock Text="{Binding YoutubeStatusTitle}" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding YoutubeStatusSubtitle}" FontSize="12" Foreground="#9CA3AF"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="#181B20" CornerRadius="8" Padding="16" Margin="8,0,0,0" BorderBrush="#53FC18" BorderThickness="0,3,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="KICK" FontWeight="Bold" Foreground="#53FC18" FontSize="12"/>
+                        <TextBlock Text="Offline — Not Connected" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="Click Accounts to link Kick" FontSize="12" Foreground="#9CA3AF"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Modular Tab Views -->
+            <views:DashboardView Grid.Row="1" IsVisible="{Binding IsDashboardTab}"/>
+            <views:ContentView Grid.Row="1" IsVisible="{Binding IsContentTab}"/>
+            <views:AccountsView Grid.Row="1" IsVisible="{Binding IsAccountsTab}"/>
+
+            <Border Grid.Row="1" IsVisible="{Binding IsBrandingTab}" Background="#181B20" CornerRadius="8" Padding="24">
+                <TextBlock Text="Local Branding &amp; Overlay Vault — Ready for local banner/avatar management." Foreground="#9CA3AF"/>
+            </Border>
+
+            <!-- Bottom Status Bar -->
+            <Border Grid.Row="2" Background="#181B20" CornerRadius="6" Padding="12,8" Margin="0,16,0,0">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#9CA3AF"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

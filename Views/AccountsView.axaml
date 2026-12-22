@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StreamerHub.ViewModels"
+             x:Class="StreamerHub.Views.AccountsView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <Border Background="#181B20" CornerRadius="8" Padding="24">
+        <ScrollViewer>
+            <StackPanel Spacing="16" MaxWidth="550" HorizontalAlignment="Left">
+                <TextBlock Text="Connected Accounts" FontSize="18" FontWeight="Bold"/>
+                <TextBlock Text="Log in directly via your browser. Tokens are stored locally on your PC in SQLite." FontSize="12" Foreground="#9CA3AF"/>
+
+                <!-- Twitch One-Click OAuth Login -->
+                <Border Background="#20242C" CornerRadius="8" Padding="16" BorderBrush="#9146FF" BorderThickness="1">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Text="Twitch" FontWeight="Bold" FontSize="15" Foreground="#A970FF"/>
+                            <TextBlock Text="{Binding TwitchStatusTitle}" FontSize="12" Foreground="#D1D5DB"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{Binding TwitchButtonText}" Command="{Binding ToggleTwitchConnectionCommand}"
+                                Background="#9146FF" Foreground="White" FontWeight="SemiBold" Padding="14,8"/>
+                    </Grid>
+                </Border>
+
+                <!-- YouTube One-Click OAuth Login -->
+                <Border Background="#20242C" CornerRadius="8" Padding="16" BorderBrush="#FF0000" BorderThickness="1">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Text="YouTube" FontWeight="Bold" FontSize="15" Foreground="#FF4E45"/>
+                            <TextBlock Text="{Binding YoutubeStatusTitle}" FontSize="12" Foreground="#D1D5DB"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{Binding YoutubeButtonText}" Command="{Binding ToggleYoutubeConnectionCommand}"
+                                Background="#DC2626" Foreground="White" FontWeight="SemiBold" Padding="14,8"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel Spacing="4" Margin="0,8,0,0">
+                    <TextBlock Text="Kick Channel Username" FontSize="12" Foreground="#53FC18" FontWeight="SemiBold"/>
+                    <TextBox Text="{Binding KickUsername}" PlaceholderText="e.g., your_kick_handle"/>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Gemini API Key (Optional — for AI Title &amp; Description Generator)" FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                    <TextBox Text="{Binding GeminiApiKey}" PasswordChar="*" PlaceholderText="AIzaSy..."/>
+                </StackPanel>
+
+                <Button Content="Save Local Preferences" Command="{Binding SaveAccountSettingsCommand}"
+                        Background="#2563EB" Foreground="White" Padding="16,10" FontWeight="SemiBold"/>
+
+                <!-- App Updates Section -->
+                <Border Background="#20242C" CornerRadius="8" Padding="16" Margin="0,12,0,0" BorderBrush="#22C55E" BorderThickness="1">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+                            <TextBlock Text="VoidCast App Updates" FontWeight="Bold" FontSize="15" Foreground="#22C55E"/>
+                            <TextBlock Text="{Binding AppVersionText}" FontSize="12" Foreground="White"/>
+                            <TextBlock Text="{Binding UpdateStatusText}" FontSize="11" Foreground="#9CA3AF" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{Binding UpdateButtonText}" Command="{Binding CheckOrInstallUpdateCommand}"
+                                Background="#16A34A" Foreground="White" FontWeight="SemiBold" Padding="14,8" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>
